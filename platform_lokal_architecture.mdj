@@ -1,0 +1,305 @@
+{
+  "_type": "Project",
+  "_id": "LOKAL-PROJECT-001",
+  "name": "Platform LOKAL - Architecture",
+  "ownedElements": [
+    {
+      "_type": "UMLModel",
+      "_id": "LOKAL-MODEL-001",
+      "name": "Platform LOKAL v1.1.0",
+      "ownedElements": [
+
+        {
+          "_type": "UMLPackage",
+          "_id": "PKG-CLIENT",
+          "name": "Client Layer",
+          "ownedElements": [
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-MOBILE",
+              "name": "Mobile App",
+              "documentation": "Flutter 3.19 | Android API 24+ | iOS 14+ | Riverpod + Dio",
+              "ownedElements": [
+                {"_type": "UMLComponentRealization", "_id": "CR-AUTH-MOD", "name": "Auth Module"},
+                {"_type": "UMLComponentRealization", "_id": "CR-MAP-MOD", "name": "Peta Pasar Module"},
+                {"_type": "UMLComponentRealization", "_id": "CR-CART-MOD", "name": "Checkout Module"},
+                {"_type": "UMLComponentRealization", "_id": "CR-WALLET-MOD", "name": "Dompet Module"},
+                {"_type": "UMLComponentRealization", "_id": "CR-DASH-MOD", "name": "Dashboard Module"}
+              ]
+            }
+          ]
+        },
+
+        {
+          "_type": "UMLPackage",
+          "_id": "PKG-GATEWAY",
+          "name": "API Gateway Layer",
+          "ownedElements": [
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-NGINX",
+              "name": "Nginx 1.25",
+              "documentation": "Reverse Proxy | SSL Termination | Rate Limiting (5 req/min OTP, 100 req/min umum)"
+            }
+          ]
+        },
+
+        {
+          "_type": "UMLPackage",
+          "_id": "PKG-BACKEND",
+          "name": "Backend Layer",
+          "ownedElements": [
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-LARAVEL",
+              "name": "Laravel 11 API",
+              "documentation": "PHP 8.3 | REST API | Business Logic | JWT RS256 | PSR-12 | OpenAPI 3.0 | Docker | Base URL: https://api.lokal.id/v1",
+              "ownedElements": [
+                {"_type": "UMLPort", "_id": "PORT-AUTH", "name": "POST /auth/request-otp"},
+                {"_type": "UMLPort", "_id": "PORT-OTP", "name": "POST /auth/verify-otp"},
+                {"_type": "UMLPort", "_id": "PORT-USERS", "name": "GET/PATCH /users/me"},
+                {"_type": "UMLPort", "_id": "PORT-PRODUCTS", "name": "GET/POST /products"},
+                {"_type": "UMLPort", "_id": "PORT-UMKM", "name": "GET /umkm/nearby"},
+                {"_type": "UMLPort", "_id": "PORT-ORDERS", "name": "POST /orders"},
+                {"_type": "UMLPort", "_id": "PORT-WALLET", "name": "GET /wallet/balance"},
+                {"_type": "UMLPort", "_id": "PORT-ANALYTICS", "name": "GET /umkm/analytics/summary"}
+              ]
+            },
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-N8N",
+              "name": "n8n Workflow Engine",
+              "documentation": "Self-hosted | HTTP Webhook dari Laravel | Orkestrasi notifikasi dan distribusi koin | Push notification FCM/APNs | SMS Twilio"
+            },
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-ML",
+              "name": "ML Service",
+              "documentation": "Python 3.11 | FastAPI | scikit-learn | Endpoint: http://ml-service:8000/api/price-recommendation | Async | Response < 3 detik | Graceful degradation"
+            }
+          ]
+        },
+
+        {
+          "_type": "UMLPackage",
+          "_id": "PKG-DATA",
+          "name": "Data Layer",
+          "ownedElements": [
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-MYSQL",
+              "name": "MySQL 8.0",
+              "documentation": "Relational DB | Tipe POINT untuk koordinat UMKM | JSON untuk atribut produk variabel | Indeks SPATIAL untuk query geospasial < 200ms | Backup otomatis 02.00 WIB, retensi 30 hari"
+            },
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-REDIS",
+              "name": "Redis 7.2-alpine",
+              "documentation": "Session & Cache | OTP TTL 300 detik | JWT refresh token cache | Pagination cache"
+            },
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-MINIO",
+              "name": "MinIO Object Storage",
+              "documentation": "S3-compatible | Foto produk maks. 5 foto/produk, 2MB/foto | Dokumen legalitas NIB/SIUP UMKM | Server Indonesia (UU PDP)"
+            }
+          ]
+        },
+
+        {
+          "_type": "UMLPackage",
+          "_id": "PKG-EXTERNAL",
+          "name": "External Services",
+          "ownedElements": [
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-MIDTRANS",
+              "name": "Midtrans Payment Gateway",
+              "documentation": "SNAP API | Webhook SHA-512 | GoPay, OVO, DANA, VA Bank, QRIS | Berizin OJK/BI | Link/QR kadaluwarsa 30 menit | Idempotency webhook"
+            },
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-TWILIO",
+              "name": "Twilio SMS Gateway",
+              "documentation": "OTP 6 digit | Timeout 5 menit | Disimpan di Redis | Maks. 5 percobaan salah → blokir 15 menit | Pengiriman maks. 30 detik"
+            },
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-GMAPS",
+              "name": "Google Maps Platform",
+              "documentation": "Maps SDK Mobile | Geocoding API | Distance Matrix API | Marker UMKM aktif | Radius 0.5–10 km default 5 km"
+            },
+            {
+              "_type": "UMLComponent",
+              "_id": "COMP-CICD",
+              "name": "GitHub Actions CI/CD",
+              "documentation": "CI/CD Pipeline | Docker Hub registry | Watchtower zero-downtime deploy | Unit test coverage min. 80%"
+            }
+          ]
+        },
+
+        {
+          "_type": "UMLPackage",
+          "_id": "PKG-ACTORS",
+          "name": "Actors",
+          "ownedElements": [
+            {"_type": "UMLActor", "_id": "ACTOR-KONSUMEN", "name": "Konsumen", "documentation": "Pembeli produk UMKM lokal. Pengguna smartphone awam, frekuensi harian-mingguan."},
+            {"_type": "UMLActor", "_id": "ACTOR-UMKM", "name": "UMKM / Penjual", "documentation": "Pelaku usaha kapasitas teknis terbatas. Wajib terverifikasi NIB/SIUP sebelum berjualan."},
+            {"_type": "UMLActor", "_id": "ACTOR-PRODUSEN", "name": "Produsen", "documentation": "Supplier/produsen grosir dalam ekosistem LOKAL."},
+            {"_type": "UMLActor", "_id": "ACTOR-ADMIN", "name": "Administrator", "documentation": "Tim internal LOKAL. Akses panel admin terpisah (di luar cakupan SRS ini)."}
+          ]
+        },
+
+        {
+          "_type": "UMLPackage",
+          "_id": "PKG-USECASES",
+          "name": "Use Cases",
+          "ownedElements": [
+            {"_type": "UMLUseCase", "_id": "UC-F01", "name": "F-01: Autentikasi & Pengguna", "documentation": "Registrasi 3 peran, OTP SMS, JWT RS256, verifikasi dokumen UMKM, bonus 50 Lokal Coin saat aktivasi"},
+            {"_type": "UMLUseCase", "_id": "UC-F02", "name": "F-02: Peta Pasar & Produk", "documentation": "Peta interaktif Google Maps, radius 0.5-10 km, CRUD produk, filter multi-kriteria, pagination 20 item"},
+            {"_type": "UMLUseCase", "_id": "UC-F03", "name": "F-03: Transaksi & Pembayaran", "documentation": "Keranjang multi-UMKM, checkout Midtrans, validasi stok, riwayat transaksi, refund"},
+            {"_type": "UMLUseCase", "_id": "UC-F04", "name": "F-04: Lokal Coin & Insentif", "documentation": "Reward 2%/transaksi, 5 koin/ulasan, diskon maks. 20%, kadaluwarsa 6 bulan, notifikasi 30 hari sebelum hangus"},
+            {"_type": "UMLUseCase", "_id": "UC-F05", "name": "F-05: Rekomendasi Harga ML", "documentation": "Analisis harga produk serupa radius 5 km secara asinkron, response < 3 detik, graceful degradation"},
+            {"_type": "UMLUseCase", "_id": "UC-F06", "name": "F-06: Dashboard Analitik UMKM", "documentation": "Grafik penjualan harian/mingguan/bulanan, real-time update < 5 menit, filter kustom, hanya UMKM terverifikasi"},
+            {"_type": "UMLUseCase", "_id": "UC-F07", "name": "F-07: Notifikasi & Otomasi", "documentation": "Push notification FCM/APNs, SMS via n8n, konfirmasi pesanan, stok < 10 unit, preferensi notifikasi pengguna"}
+          ]
+        },
+
+        {
+          "_type": "UMLPackage",
+          "_id": "PKG-DEPENDENCIES",
+          "name": "Dependencies & Connectors",
+          "ownedElements": [
+            {
+              "_type": "UMLDependency",
+              "_id": "DEP-MOBILE-NGINX",
+              "name": "HTTPS/TLS 1.2+",
+              "source": {"$ref": "COMP-MOBILE"},
+              "target": {"$ref": "COMP-NGINX"}
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "DEP-NGINX-LARAVEL",
+              "name": "Internal Proxy",
+              "source": {"$ref": "COMP-NGINX"},
+              "target": {"$ref": "COMP-LARAVEL"}
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "DEP-LARAVEL-N8N",
+              "name": "HTTP Webhook",
+              "source": {"$ref": "COMP-LARAVEL"},
+              "target": {"$ref": "COMP-N8N"}
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "DEP-LARAVEL-ML",
+              "name": "API Async",
+              "source": {"$ref": "COMP-LARAVEL"},
+              "target": {"$ref": "COMP-ML"}
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "DEP-LARAVEL-MYSQL",
+              "name": "ORM / Query",
+              "source": {"$ref": "COMP-LARAVEL"},
+              "target": {"$ref": "COMP-MYSQL"}
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "DEP-LARAVEL-REDIS",
+              "name": "Cache / Session",
+              "source": {"$ref": "COMP-LARAVEL"},
+              "target": {"$ref": "COMP-REDIS"}
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "DEP-LARAVEL-MINIO",
+              "name": "Object Storage",
+              "source": {"$ref": "COMP-LARAVEL"},
+              "target": {"$ref": "COMP-MINIO"}
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "DEP-LARAVEL-MIDTRANS",
+              "name": "SNAP API + Webhook SHA-512",
+              "source": {"$ref": "COMP-LARAVEL"},
+              "target": {"$ref": "COMP-MIDTRANS"}
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "DEP-N8N-TWILIO",
+              "name": "SMS OTP",
+              "source": {"$ref": "COMP-N8N"},
+              "target": {"$ref": "COMP-TWILIO"}
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "DEP-MOBILE-GMAPS",
+              "name": "Maps SDK",
+              "source": {"$ref": "COMP-MOBILE"},
+              "target": {"$ref": "COMP-GMAPS"}
+            },
+            {
+              "_type": "UMLAssociation",
+              "_id": "ASSOC-KONSUMEN-F01",
+              "name": "uses",
+              "source": {"$ref": "ACTOR-KONSUMEN"},
+              "target": {"$ref": "UC-F01"}
+            },
+            {
+              "_type": "UMLAssociation",
+              "_id": "ASSOC-KONSUMEN-F02",
+              "name": "uses",
+              "source": {"$ref": "ACTOR-KONSUMEN"},
+              "target": {"$ref": "UC-F02"}
+            },
+            {
+              "_type": "UMLAssociation",
+              "_id": "ASSOC-KONSUMEN-F03",
+              "name": "uses",
+              "source": {"$ref": "ACTOR-KONSUMEN"},
+              "target": {"$ref": "UC-F03"}
+            },
+            {
+              "_type": "UMLAssociation",
+              "_id": "ASSOC-KONSUMEN-F04",
+              "name": "uses",
+              "source": {"$ref": "ACTOR-KONSUMEN"},
+              "target": {"$ref": "UC-F04"}
+            },
+            {
+              "_type": "UMLAssociation",
+              "_id": "ASSOC-UMKM-F02",
+              "name": "manages",
+              "source": {"$ref": "ACTOR-UMKM"},
+              "target": {"$ref": "UC-F02"}
+            },
+            {
+              "_type": "UMLAssociation",
+              "_id": "ASSOC-UMKM-F03",
+              "name": "fulfills",
+              "source": {"$ref": "ACTOR-UMKM"},
+              "target": {"$ref": "UC-F03"}
+            },
+            {
+              "_type": "UMLAssociation",
+              "_id": "ASSOC-UMKM-F05",
+              "name": "receives",
+              "source": {"$ref": "ACTOR-UMKM"},
+              "target": {"$ref": "UC-F05"}
+            },
+            {
+              "_type": "UMLAssociation",
+              "_id": "ASSOC-UMKM-F06",
+              "name": "views",
+              "source": {"$ref": "ACTOR-UMKM"},
+              "target": {"$ref": "UC-F06"}
+            }
+          ]
+        }
+
+      ]
+    }
+  ]
+}
